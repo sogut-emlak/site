@@ -1,732 +1,528 @@
-<!-- ... existing code ... -->
-    <title>Söğüt Emlak | Arsa Vitrini & Yönetim Paneli</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        shb: {
-                            yellow: '#FFE800',
-                            yellowHover: '#F5DD00',
-                            blue: '#1D64D8',
-                            blueHover: '#1550B3',
-                            bg: '#F6F7F9',
-                            border: '#E5E7EB',
-                            headerBorder: '#E0E0E0',
-                            text: '#1F242D',
-                            muted: '#555555'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #F6F7F9;
-            color: #1F242D;
-        }
-        /* Özel Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #F6F7F9; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-        .fade-in { animation: fadeIn 0.2s ease-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Söğüt Emlak | Vitrini & Yönetim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --brand-yellow: #FFE800;
+      --brand-dark: #1F242D;
+    }
+    body {
+      background: #f4f5f7;
+      color: var(--brand-dark);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .brand-bar { background: var(--brand-yellow); color: var(--brand-dark); }
+    .brand-dark-btn { background: var(--brand-dark); color: #fff; }
+    .brand-dark-btn:hover { background: #11151c; }
+    .brand-yellow-btn { background: var(--brand-yellow); color: var(--brand-dark); }
+    .brand-yellow-btn:hover { background: #f2dc00; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Bildirim (Toast) Kutusu -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
-
-    <!-- ÜST BAR (SAHIBINDEN.COM TARZI AÇIK/BEYAZ HEADER) -->
-    <header class="sticky top-0 z-40 bg-white border-b border-shb-headerBorder shadow-sm">
-        <!-- En Üstte İnce Sarı Şerit -->
-        <div class="h-1 bg-shb-yellow w-full"></div>
-        <!-- Ana Beyaz Bar -->
-        <div class="max-w-[1280px] mx-auto px-3 sm:px-4 py-2.5">
-            <div class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
-                <!-- Logo / Amblem Alanı (Sarı-Siyah Söğüt Emlak) -->
-                <div onclick="switchTab('vitrin')" class="flex items-center gap-2 cursor-pointer shrink-0">
-                    <div id="header-logo-box" class="bg-shb-yellow hover:bg-shb-yellowHover transition-colors rounded px-2.5 py-1 flex items-center justify-center shadow-sm border border-shb-text/20 h-11 sm:h-12 overflow-hidden">
-                        <img id="header-logo-img" src="" alt="Söğüt Emlak" class="hidden h-9 sm:h-10 w-auto object-contain">
-                        <div id="header-logo-svg" class="flex items-center gap-2 text-shb-text">
-                            <svg class="h-8 sm:h-9 w-auto shrink-0" viewBox="0 0 180 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Söğüt Emlak Amblemi">
-                                <!-- Kuleler (Otomotiv çizgisi yok) -->
-                                <path d="M24 44V14H30V44H24ZM32 44V10H38V44H32ZM40 44V16H46V44H40ZM16 44V24H22V44H16ZM48 44V28H54V44H48Z" fill="#1F242D"/>
-                                <path d="M18 18V44M27 12V44M35 8V44M43 14V44M51 26V44" stroke="#FFE800" stroke-width="1.2"/>
-                                <!-- Kavisli Taban -->
-                                <path d="M10 43C24 55 48 56 68 45C51 59 24 60 8 46L10 43Z" fill="#1F242D"/>
-                                <!-- Tipografi -->
-                                <text x="64" y="33" fill="#1F242D" font-family="Inter, sans-serif" font-weight="900" font-size="22" letter-spacing="-0.5">SÖĞÜT</text>
-                                <text x="65" y="48" fill="#1F242D" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" letter-spacing="1.4">EMLAK</text>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Geniş Arama Çubuğu -->
-                <div class="w-full lg:max-w-xl order-3 lg:order-2">
-                    <div class="flex rounded border border-gray-300 focus-within:border-shb-blue focus-within:ring-2 focus-within:ring-shb-blue/15 overflow-hidden bg-white transition-all">
-                        <input type="text" id="header-search-input" oninput="syncAndSearch()" placeholder="İlan no, ilçe, mahalle veya arsa özelliği ara..." class="w-full px-3.5 py-2 text-sm text-shb-text placeholder-gray-400 focus:outline-none">
-                        <button onclick="renderListings()" class="bg-gray-50 hover:bg-gray-100 text-shb-muted hover:text-shb-blue px-4 border-l border-gray-200 flex items-center justify-center transition-colors shrink-0" title="Ara">
-                            <i data-lucide="search" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Sağ Menü (Yönetim Sadece ?admin=1 veya PIN ile görünür; "Ücretsiz İlan Ver" kaldırıldı) -->
-                <div id="admin-nav-controls" class="hidden items-center gap-1.5 sm:gap-2 order-2 lg:order-3 shrink-0">
-                    <button id="nav-vitrin-btn" onclick="switchTab('vitrin')" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded transition-colors bg-blue-50 text-shb-blue border border-blue-200">
-                        İlan Vitrini
-                    </button>
-                    <button id="nav-admin-btn" onclick="requestAdminAccess()" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded transition-colors text-shb-muted hover:text-shb-text hover:bg-gray-100 flex items-center gap-1.5">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        <span>Yönetim & Raporlar</span>
-                        <span id="lead-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white rounded-full">0</span>
-                    </button>
-                </div>
-            </div>
+  <!-- Üst Bar -->
+  <header class="brand-bar border-b border-black/10 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="?" class="flex items-center gap-3 shrink-0">
+        <img id="headerLogo" src="" alt="Söğüt Emlak Logo" class="h-12 w-auto rounded bg-white/90 p-1 hidden object-contain" />
+        <div id="headerFallbackLogo" class="h-12 px-3 rounded bg-[#1F242D] text-[#FFE800] flex items-center gap-2 font-black tracking-tight">
+          <span class="text-lg">SÖĞÜT EMLAK</span>
         </div>
-    </header>
+      </a>
 
-    <!-- ANA İÇERİK -->
-    <main class="flex-grow max-w-[1280px] w-full mx-auto px-3 sm:px-4 py-5">
-<!-- ... existing code ... -->
-                    <!-- Üst Araç Çubuğu -->
-                    <div class="bg-white border border-shb-border rounded px-4 py-2.5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-                        <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-5 bg-shb-yellow rounded-sm inline-block border border-yellow-400"></span>
-                            <h2 class="text-sm sm:text-base font-bold text-shb-text">Arsa Vitrini</h2>
-                            <span id="listing-count" class="text-xs text-shb-muted font-medium ml-1">(0 ilan)</span>
-                        </div>
-<!-- ... existing code ... -->
-            <!-- Panel Başlığı -->
-            <div class="bg-white border border-shb-border rounded p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-2 h-6 bg-shb-yellow rounded-sm inline-block border border-yellow-400"></span>
-                        <h2 class="text-xl font-bold text-shb-text">Yönetim & Canlı Raporlama Paneli</h2>
-                    </div>
-                    <p class="text-xs text-shb-muted mt-1">Arsa ilanlarını yönetin, fotoğraf/video ekleyin, JSON yedek alın ve müşteri raporlarını inceleyin.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="openAddModal()" class="flex items-center gap-1.5 bg-shb-yellow hover:bg-shb-yellowHover text-shb-text border border-shb-text/20 px-3.5 py-2 rounded text-xs sm:text-sm font-bold shadow-sm transition-colors">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Yeni Arsa Ekle
-                    </button>
-                    <button onclick="exportJSON()" class="flex items-center gap-1.5 bg-white hover:bg-gray-50 text-shb-text border border-shb-border px-3 py-2 rounded text-xs font-bold transition-colors">
-                        <i data-lucide="file-json" class="w-4 h-4 text-shb-blue"></i> JSON Yedekle
-                    </button>
-                    <label class="cursor-pointer flex items-center gap-1.5 bg-white hover:bg-gray-50 text-shb-text border border-shb-border px-3 py-2 rounded text-xs font-bold transition-colors">
-                        <i data-lucide="folder-up" class="w-4 h-4 text-emerald-600"></i> JSON Yükle
-                        <input type="file" id="json-import-input" accept="application/json,.json" class="hidden" onchange="importJSON(event)">
-                    </label>
-                    <button onclick="exportCSV()" class="flex items-center gap-1.5 bg-shb-blue hover:bg-shb-blueHover text-white px-3.5 py-2 rounded text-xs sm:text-sm font-bold shadow-sm transition-colors">
-                        <i data-lucide="download" class="w-4 h-4"></i> CSV İndir
-                    </button>
-                    <button onclick="lockAdminPanel()" class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-shb-text px-3 py-2 rounded text-xs font-bold transition-colors" title="Paneli Kilitle">
-                        <i data-lucide="lock" class="w-4 h-4"></i> Kilitle
-                    </button>
-                </div>
-            </div>
-<!-- ... existing code ... -->
-            <!-- Logo & PIN Ayarları Kartı -->
-            <div class="bg-white border border-shb-border rounded p-4 shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div class="h-11 px-3 bg-shb-yellow border border-shb-text/20 rounded flex items-center justify-center overflow-hidden shrink-0">
-                            <img id="admin-logo-preview" src="" alt="Logo Önizleme" class="hidden h-8 w-auto object-contain">
-                            <span id="admin-logo-fallback" class="text-xs font-extrabold text-shb-text">SÖĞÜT EMLAK</span>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-bold text-shb-text">Amblem / Logo Ayarı</h3>
-                            <p class="text-xs text-shb-muted">Varsayılan sarı-siyah amblem kullanılır; isterseniz özel logo yükleyebilirsiniz.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <label class="cursor-pointer bg-gray-50 hover:bg-gray-100 border border-shb-border text-shb-text px-3 py-2 rounded text-xs font-bold transition-colors flex items-center gap-1.5">
-                            <i data-lucide="upload" class="w-3.5 h-3.5 text-shb-blue"></i>
-                            <span>Logo Yükle</span>
-                            <input type="file" id="logo-upload-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
-                        </label>
-                        <button onclick="resetLogo()" class="text-xs text-shb-muted hover:text-red-600 px-2 py-2 font-medium transition-colors">Varsayılan</button>
-                    </div>
-                </div>
+      <div class="flex-1 min-w-[220px] max-w-xl">
+        <input id="searchInput" type="search" placeholder="İlan no, mahalle, ilçe veya özellik ara..."
+          class="w-full px-3.5 py-2 rounded-lg bg-white text-sm text-[#1F242D] border border-black/15 focus:outline-none focus:ring-2 focus:ring-[#1F242D]" />
+      </div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t lg:border-t-0 lg:border-l border-shb-border pt-3 lg:pt-0 lg:pl-4">
-                    <div>
-                        <h3 class="text-sm font-bold text-shb-text">Yönetim PIN Kodu</h3>
-                        <p class="text-xs text-shb-muted">Varsayılan PIN: <span class="font-bold text-shb-text">1234</span>. GitHub Pages'te <code class="bg-gray-100 px-1 rounded">?admin=1</code> ile de açabilirsiniz.</p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <input type="password" id="new-pin-input" maxlength="12" placeholder="Yeni PIN" class="w-28 border border-shb-border rounded px-2.5 py-2 text-xs focus:outline-none focus:border-shb-blue">
-                        <button onclick="changeAdminPin()" class="bg-shb-text hover:bg-black text-white px-3 py-2 rounded text-xs font-bold transition-colors">Kaydet</button>
-                    </div>
-                </div>
-            </div>
-<!-- ... existing code ... -->
-    <!-- FOOTER (AÇIK TEMA + GİZLİ YÖNETİM GİRİŞİ) -->
-    <footer class="bg-white border-t border-shb-border mt-10">
-        <div class="max-w-[1280px] mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-shb-muted">
-            <div class="flex items-center gap-2">
-                <span class="bg-shb-yellow text-shb-text font-extrabold px-2 py-0.5 rounded text-xs border border-shb-text/20">SÖĞÜT EMLAK</span>
-                <span>• Arsa & Gayrimenkul Danışmanlığı</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <p>© 2026 Söğüt Emlak. Tüm veriler tarayıcınızda yerel olarak saklanır.</p>
-                <button onclick="requestAdminAccess()" class="text-[11px] text-gray-400 hover:text-shb-text transition-colors" title="Yönetim Girişi">Ofis Girişi</button>
-            </div>
-        </div>
-    </footer>
-
-    <!-- ========================================== -->
-    <!-- PIN GİRİŞ MODALI                           -->
-    <!-- ========================================== -->
-    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
-        <div class="bg-white rounded border border-shb-border max-w-sm w-full shadow-2xl overflow-hidden fade-in">
-            <div class="h-1 bg-shb-yellow w-full"></div>
-            <div class="px-4 py-3 border-b border-shb-border flex items-center justify-between">
-                <h3 class="text-sm font-bold text-shb-text flex items-center gap-1.5">
-                    <i data-lucide="key-round" class="w-4 h-4 text-shb-blue"></i> Yönetim Paneli Girişi
-                </h3>
-                <button onclick="closePinModal()" class="text-gray-400 hover:text-shb-text p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <form onsubmit="verifyPin(event)" class="p-4 space-y-3 text-xs">
-                <p class="text-shb-muted">Devam etmek için ofis PIN kodunu girin (varsayılan: <strong>1234</strong>).</p>
-                <input type="password" id="pin-input" required autofocus placeholder="PIN Kodu" class="w-full border border-shb-border rounded px-3 py-2 text-sm focus:outline-none focus:border-shb-blue">
-                <div class="flex justify-end gap-2 pt-1">
-                    <button type="button" onclick="closePinModal()" class="px-3 py-2 rounded font-semibold text-shb-muted hover:bg-gray-100">İptal</button>
-                    <button type="submit" class="px-4 py-2 rounded font-bold bg-shb-yellow hover:bg-shb-yellowHover text-shb-text border border-shb-text/20">Giriş Yap</button>
-                </div>
-            </form>
-        </div>
+      <div class="flex items-center gap-2">
+        <button id="toggleViewBtn" type="button" onclick="toggleViewMode()"
+          class="px-3 py-2 rounded-lg text-xs font-bold bg-white/85 hover:bg-white border border-black/15">
+          Liste Görünümü
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- ========================================== -->
-    <!-- İLAN DETAY MODALI (GALERİ + VİDEO)         -->
-    <!-- ========================================== -->
-    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] p-3 sm:p-5 overflow-y-auto">
-        <div class="bg-white rounded border border-shb-border max-w-5xl w-full shadow-2xl overflow-hidden my-auto relative fade-in">
-            <!-- Modal Üst Bar (Beyaz + Sarı Şerit) -->
-            <div class="h-1 bg-shb-yellow w-full"></div>
-            <div class="bg-white border-b border-shb-border px-4 py-3 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="bg-shb-yellow text-shb-text text-[11px] font-bold px-2 py-0.5 rounded border border-yellow-400 shrink-0" id="modal-no">#0</span>
-                    <h3 id="modal-title" class="text-sm sm:text-base font-bold text-shb-text truncate"></h3>
-                </div>
-                <div class="flex items-center gap-3 shrink-0">
-                    <!-- Canlı İnceleme Süresi Sayacı -->
-                    <div class="bg-blue-50 border border-blue-200 text-shb-blue px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>İnceleme Süresi: <span id="modal-live-timer">0</span> sn</span>
-                    </div>
-                    <button onclick="closeDetailModal()" class="text-gray-400 hover:text-shb-text p-1 rounded hover:bg-gray-100 transition-colors" title="Kapat (ESC)">
-                        <i data-lucide="x" class="w-5 h-5"></i>
-                    </button>
-                </div>
-            </div>
+  <!-- Kategori Filtreleri -->
+  <nav class="bg-white border-b">
+    <div id="categoryBar" class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-2 text-sm"></div>
+  </nav>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12">
-                <!-- Sol: Galeri / Video & Açıklama & Form (7 kolon) -->
-                <div class="lg:col-span-7 p-4 border-b lg:border-b-0 lg:border-r border-shb-border space-y-4">
-                    <div class="space-y-2">
-                        <div class="flex items-center gap-2">
-                            <button id="media-tab-photos" onclick="switchMediaTab('photos')" class="px-3 py-1 rounded text-xs font-bold bg-shb-yellow text-shb-text border border-shb-text/20">Fotoğraflar</button>
-                            <button id="media-tab-video" onclick="switchMediaTab('video')" class="hidden px-3 py-1 rounded text-xs font-bold bg-gray-100 text-shb-text border border-shb-border">Video</button>
-                        </div>
-                        <div id="modal-media-stage" class="h-56 sm:h-72 w-full rounded overflow-hidden border border-shb-border bg-gray-100"></div>
-                        <div id="modal-photo-thumbs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
-                    </div>
-
-                    <!-- Açıklama Kutusu -->
-<!-- ... existing code ... -->
-            <form id="add-listing-form" onsubmit="saveListing(event)" class="p-4 sm:p-5 space-y-3.5 text-xs">
-                <input type="hidden" id="edit-listing-id">
-                <div>
-                    <label class="block font-bold text-shb-text mb-1">İlan Başlığı *</label>
-                    <input type="text" id="new-title" required placeholder="Örn: İscehisar Eskihamam Konut İmarlı Köşe Arsa" class="w-full border border-shb-border rounded px-3 py-2 focus:outline-none focus:border-shb-blue">
-                </div>
-<!-- ... existing code ... -->
-                <div>
-                    <label class="block font-bold text-shb-text mb-1">Açıklama *</label>
-                    <textarea id="new-desc" required rows="3" placeholder="Altyapı, yol durumu ve yatırım avantajlarını yazın..." class="w-full border border-shb-border rounded px-3 py-2 focus:outline-none focus:border-shb-blue resize-none"></textarea>
-                </div>
-
-                <!-- Çoklu Fotoğraf URL / Yükleme & Video -->
-                <div class="border border-shb-border rounded p-3 bg-gray-50 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="font-bold text-shb-text">Fotoğraflar (URL veya Dosya Yükle)</label>
-                        <label class="cursor-pointer bg-white hover:bg-gray-100 border border-shb-border text-shb-text px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1">
-                            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-shb-blue"></i> Fotoğraf Seç
-                            <input type="file" id="new-photos-file" accept="image/*" multiple class="hidden" onchange="handleListingPhotosUpload(event)">
-                        </label>
-                    </div>
-                    <textarea id="new-photos-urls" rows="2" placeholder="Her satıra veya virgülle ayırarak fotoğraf URL'si girin..." class="w-full border border-shb-border rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-shb-blue"></textarea>
-                    <div id="new-photos-preview" class="flex flex-wrap gap-2"></div>
-
-                    <div>
-                        <label class="block font-bold text-shb-text mb-1">Video URL (YouTube, Vimeo veya .mp4)</label>
-                        <input type="text" id="new-video-url" placeholder="https://www.youtube.com/watch?v=... veya https://.../arsa.mp4" class="w-full border border-shb-border rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-shb-blue">
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-end gap-2 pt-2 border-t border-shb-border">
-                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded font-semibold text-shb-muted hover:bg-gray-100 transition-colors">Vazgeç</button>
-                    <button type="submit" id="add-submit-btn" class="px-5 py-2 rounded font-bold bg-shb-yellow hover:bg-shb-yellowHover text-shb-text border border-shb-text/20 shadow-sm transition-colors">İlanı Yayınla</button>
-                </div>
-            </form>
+  <!-- Yönetim & Canlı Raporlama Paneli (Sadece kilit açılınca görünür) -->
+  <section id="adminPanel" class="hidden max-w-7xl w-full mx-auto px-4 mt-5">
+    <div class="bg-white border-2 border-[#FFE800] rounded-xl p-4 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#1F242D]">Yönetim & Canlı Raporlama Paneli</h2>
+          <p class="text-xs text-gray-600">Değişiklikler tarayıcıda saklanır. Kalıcı yayın için JSON yedeğini depoya işleyin.</p>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openListingModal()" class="brand-yellow-btn px-3.5 py-2 rounded-lg text-xs font-bold border border-black/15">+ Yeni İlan Ekle</button>
+          <button type="button" onclick="exportJSON()" class="brand-dark-btn px-3 py-2 rounded-lg text-xs font-bold">JSON İndir</button>
+          <label class="px-3 py-2 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 border cursor-pointer">
+            JSON Yükle
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+          </label>
+          <button type="button" onclick="exportCSV()" class="px-3 py-2 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 border">CSV İndir</button>
+          <button type="button" onclick="lockAdmin()" class="px-3 py-2 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-700">Kilitle</button>
+        </div>
+      </div>
+
+      <!-- Küçük Ayar Kartları -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 rounded-lg bg-gray-50 border space-y-2">
+          <div class="font-bold text-[#1F242D]">Logo / Amblem Ayarı</div>
+          <p class="text-gray-600">PNG/JPG/WEBP logo yükleyebilirsiniz (tarayıcıda saklanır).</p>
+          <div class="flex items-center gap-2">
+            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="text-[11px] w-full" />
+            <button type="button" onclick="resetLogo()" class="px-2.5 py-1.5 rounded bg-gray-200 hover:bg-gray-300 font-semibold shrink-0">Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg bg-gray-50 border space-y-2">
+          <div class="font-bold text-[#1F242D]">Yönetim PIN Kodu</div>
+          <p class="text-gray-600">Varsayılan: 1234. Yeni PIN belirleyip kaydedin.</p>
+          <div class="flex items-center gap-2">
+            <input id="newPinInput" type="password" maxlength="12" placeholder="Yeni PIN" class="px-2.5 py-1.5 rounded border bg-white w-full" />
+            <button type="button" onclick="saveNewPin()" class="brand-dark-btn px-3 py-1.5 rounded font-bold shrink-0">Kaydet</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg bg-gray-50 border space-y-1">
+          <div class="font-bold text-[#1F242D]">Canlı Özet</div>
+          <div id="statsSummary" class="text-gray-700 leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- Yönetim İlan Tablosu -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-gray-100 text-[#1F242D] border-b">
+              <th class="p-2">No</th>
+              <th class="p-2">Başlık</th>
+              <th class="p-2">Kategori</th>
+              <th class="p-2">Fiyat</th>
+              <th class="p-2">Durum</th>
+              <th class="p-2 text-right">İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
     </div>
+  </section>
 
-    <script>
-        // ==========================================
-        // LOCALSTORAGE ANAHTARLARI VE VARSAYILAN VERİLER
-        // ==========================================
-        const KEY_LISTINGS = 'sogut_emlak_light_listings_v2';
-        const KEY_LEADS = 'sogut_emlak_light_leads_v2';
-        const KEY_LOGO = 'sogut_emlak_light_logo_v2';
-        const KEY_PIN = 'sogut_emlak_admin_pin_v1';
-        const KEY_AUTH = 'sogut_emlak_admin_auth_v1';
+  <!-- Ana Vitrin -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-xl font-extrabold text-[#1F242D]">
+        Güncel İlanlar <span id="listingCount" class="text-sm font-normal text-gray-500"></span>
+      </h1>
+    </div>
+    <div id="listingsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </main>
 
-        const categories = ['Tümü', 'Konut İmarlı Arsa', 'Ticari / Sanayi Arsası', 'Tarla & Bağ', 'Yatırımlık Arsa'];
+  <!-- Alt Bilgi -->
+  <footer class="bg-[#1F242D] text-gray-300 text-xs mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>© 2026 Söğüt Emlak. İlan ve ayar verileri yerel tarayıcı hafızasında tutulabilir.</div>
+      <div class="flex items-center gap-2">
+        <span id="adminStatusBadge" class="text-gray-400">Müşteri Görünümü</span>
+        <button id="officeLoginBtn" type="button" onclick="openPinModal()"
+          class="px-3 py-1.5 rounded bg-[#FFE800] text-[#1F242D] font-bold hover:bg-[#f2dc00]">
+          Ofis Girişi
+        </button>
+      </div>
+    </div>
+  </footer>
 
-        const defaultListings = [
-            {
-                id: '1094821',
-                title: 'İscehisar Eskihamam Konut İmarlı Köşe Parsel Arsa',
-                location: 'İscehisar, Eskihamam',
-                category: 'Konut İmarlı Arsa',
-                area: 750,
-                price: 3850000,
-                ada: '214',
-                parsel: '8',
-                zoning: 'Konut İmarlı (%35 Emsal)',
-                deed: 'Müstakil Tapulu',
-                description: 'Eskihamam mevkiinde önü açık, güney cepheli köşe parsel. Elektrik, su ve doğalgaz altyapısı parsel sınırında olup hemen inşaat ruhsatı alınabilir durumdadır.',
-                photos: [],
-                videoUrl: '',
-                active: true,
-                views: 78,
-                totalDurationSec: 3510,
-                calls: 9,
-                whatsapp: 15,
-                bgGrad: 'linear-gradient(135deg, #FFFBE0 0%, #F4E9A8 100%)',
-                accent: '#1F242D',
-                createdAt: Date.now() - 86400000 * 1
-            },
-// ... existing code ...
-        let listings = JSON.parse(localStorage.getItem(KEY_LISTINGS)) || defaultListings;
-        let leads = JSON.parse(localStorage.getItem(KEY_LEADS)) || defaultLeads;
-        let draftPhotos = [];
-        let activeDetailItem = null;
-        let activePhotoIdx = 0;
+  <!-- PIN Modalı -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-sm w-full p-5 space-y-3 shadow-xl">
+      <h3 class="text-base font-extrabold text-[#1F242D]">Ofis Girişi (PIN)</h3>
+      <p class="text-xs text-gray-600">Yönetim panelini açmak için PIN kodunu girin (varsayılan: 1234).</p>
+      <input id="pinInput" type="password" placeholder="PIN kodu"
+        class="w-full px-3 py-2 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#1F242D]"
+        onkeydown="if(event.key==='Enter') verifyPin()" />
+      <p id="pinError" class="text-xs text-red-600 hidden">Hatalı PIN kodu.</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closePinModal()" class="px-3 py-2 rounded-lg text-xs font-bold bg-gray-100">İptal</button>
+        <button type="button" onclick="verifyPin()" class="brand-dark-btn px-4 py-2 rounded-lg text-xs font-bold">Giriş Yap</button>
+      </div>
+    </div>
+  </div>
 
-        let currentCategory = 'Tümü';
-        let viewMode = 'grid';
-        let activeModalId = null;
-        let modalTimer = null;
-        let modalSec = 0;
+  <!-- İlan Ekle / Düzenle Modalı -->
+  <div id="listingModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-xl max-w-xl w-full p-5 space-y-3 shadow-xl my-8">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 id="listingModalTitle" class="text-base font-extrabold text-[#1F242D]">Yeni İlan</h3>
+        <button type="button" onclick="closeListingModal()" class="text-gray-500 hover:text-black font-bold">✕</button>
+      </div>
+      <form id="listingForm" onsubmit="saveListing(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="editId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">İlan No</label>
+            <input id="fCode" required class="w-full px-3 py-2 rounded-lg border" placeholder="SGT-101" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Kategori</label>
+            <select id="fCategory" class="w-full px-3 py-2 rounded-lg border bg-white">
+              <option value="Arsa">Arsa</option>
+              <option value="Ticari / Dükkan">Ticari / Dükkan</option>
+              <option value="Konut">Konut</option>
+              <option value="Tarla">Tarla</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Başlık</label>
+          <input id="fTitle" required class="w-full px-3 py-2 rounded-lg border" placeholder="İscehisar Merkez İmarlı Arsa" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Fiyat / Not</label>
+            <input id="fPrice" required class="w-full px-3 py-2 rounded-lg border" placeholder="2.450.000 TL" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Durum</label>
+            <select id="fStatus" class="w-full px-3 py-2 rounded-lg border bg-white">
+              <option value="Aktif">Aktif</option>
+              <option value="Pasif">Pasif</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Fotoğraf URL'leri (her satıra bir link)</label>
+          <textarea id="fPhotos" rows="3" class="w-full px-3 py-2 rounded-lg border" placeholder="https://..."></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Video Linki (YouTube / Vimeo / MP4)</label>
+          <input id="fVideo" class="w-full px-3 py-2 rounded-lg border" placeholder="https://youtu.be/..." />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Açıklama</label>
+          <textarea id="fDesc" rows="3" class="w-full px-3 py-2 rounded-lg border" placeholder="Tapu durumu, cephe, ulaşım..."></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeListingModal()" class="px-4 py-2 rounded-lg text-xs font-bold bg-gray-100">Vazgeç</button>
+          <button type="submit" class="brand-yellow-btn px-4 py-2 rounded-lg text-xs font-bold border border-black/15">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-        function getAdminPin() {
-            return localStorage.getItem(KEY_PIN) || '1234';
-        }
+  <!-- İlan Detay Modalı -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-xl max-w-2xl w-full p-5 space-y-4 shadow-xl my-8">
+      <div class="flex items-start justify-between gap-3 border-b pb-3">
+        <div>
+          <div id="dMeta" class="text-xs text-gray-500"></div>
+          <h3 id="dTitle" class="text-lg font-extrabold text-[#1F242D]"></h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="text-gray-500 hover:text-black font-bold">✕</button>
+      </div>
+      <div id="dMedia" class="space-y-3"></div>
+      <div id="dPrice" class="text-lg font-extrabold text-[#1F242D]"></div>
+      <p id="dDesc" class="text-sm text-gray-700 whitespace-pre-line"></p>
+    </div>
+  </div>
 
-        function isAdminUnlocked() {
-            const params = new URLSearchParams(window.location.search);
-            return params.get('admin') === '1' || sessionStorage.getItem(KEY_AUTH) === '1';
-        }
+  <script>
+    const KEY_LISTINGS = 'sogut_emlak_listings_v1';
+    const KEY_PIN = 'sogut_emlak_admin_pin_v1';
+    const KEY_AUTH = 'sogut_emlak_admin_auth_v1';
+    const KEY_LOGO = 'sogut_emlak_logo_v1';
+    const KEY_STATS = 'sogut_emlak_stats_v1';
 
-        function updateAdminVisibility() {
-            const unlocked = isAdminUnlocked();
-            const navControls = document.getElementById('admin-nav-controls');
-            if (unlocked) {
-                navControls.classList.remove('hidden');
-                navControls.classList.add('flex');
-            } else {
-                navControls.classList.add('hidden');
-                navControls.classList.remove('flex');
-                document.getElementById('view-admin').classList.add('hidden');
-                document.getElementById('view-vitrin').classList.remove('hidden');
-            }
-        }
+    const DEFAULT_LISTINGS = [
+      {
+        id: '1',
+        code: 'SGT-101',
+        category: 'Arsa',
+        title: 'İscehisar Eskihamam Bölgesi Konut İmarlı Parsel',
+        price: '2.650.000 TL',
+        status: 'Aktif',
+        photos: ['https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80'],
+        video: '',
+        description: 'Yolu açılmış, altyapıya yakın, yatırım ve müstakil yapıya uygun parsel.',
+        createdAt: Date.now() - 86400000 * 3
+      },
+      {
+        id: '2',
+        code: 'SGT-102',
+        category: 'Ticari / Dükkan',
+        title: 'İscehisar Oto Sanayi Girişi İş Yeri / Dükkan',
+        price: '4.100.000 TL',
+        status: 'Aktif',
+        photos: ['https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80'],
+        video: '',
+        description: 'Geniş cepheli, nakit satışa uygun ticari alan.',
+        createdAt: Date.now() - 86400000
+      }
+    ];
 
-        function requestAdminAccess() {
-            if (isAdminUnlocked()) {
-                switchTab('admin');
-                return;
-            }
-            document.getElementById('pin-input').value = '';
-            const m = document.getElementById('pin-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-            document.getElementById('pin-input').focus();
-        }
+    const CATEGORIES = ['Tümü', 'Arsa', 'Ticari / Dükkan', 'Konut', 'Tarla'];
 
-        function closePinModal() {
-            const m = document.getElementById('pin-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
+    let listings = loadJSON(KEY_LISTINGS, DEFAULT_LISTINGS);
+    let stats = loadJSON(KEY_STATS, { detailViews: 0 });
+    let activeCategory = 'Tümü';
+    let viewMode = 'grid';
 
-        function verifyPin(e) {
-            e.preventDefault();
-            const entered = document.getElementById('pin-input').value.trim();
-            if (entered === getAdminPin()) {
-                sessionStorage.setItem(KEY_AUTH, '1');
-                closePinModal();
-                updateAdminVisibility();
-                switchTab('admin');
-                showToast('Yönetim paneli açıldı.');
-            } else {
-                showToast('Hatalı PIN kodu.', 'error');
-            }
-        }
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
 
-        function lockAdminPanel() {
-            sessionStorage.removeItem(KEY_AUTH);
-            const url = new URL(window.location.href);
-            url.searchParams.delete('admin');
-            window.history.replaceState({}, '', url.toString());
-            updateAdminVisibility();
-            switchTab('vitrin');
-            showToast('Yönetim paneli kilitlendi.');
-        }
+    function saveListings() {
+      localStorage.setItem(KEY_LISTINGS, JSON.stringify(listings));
+    }
 
-        function changeAdminPin() {
-            const nextPin = document.getElementById('new-pin-input').value.trim();
-            if (nextPin.length < 4) {
-                showToast('PIN en az 4 karakter olmalıdır.', 'error');
-                return;
-            }
-            localStorage.setItem(KEY_PIN, nextPin);
-            document.getElementById('new-pin-input').value = '';
-            showToast('Yönetim PIN kodu güncellendi.');
-        }
+    function getAdminPin() {
+      return localStorage.getItem(KEY_PIN) || '1234';
+    }
 
-        function saveState() {
-            try {
-                localStorage.setItem(KEY_LISTINGS, JSON.stringify(listings));
-                localStorage.setItem(KEY_LEADS, JSON.stringify(leads));
-            } catch (err) {
-                showToast('Tarayıcı depolama sınırı aşıldı; büyük görseller yerine URL kullanın.', 'error');
-            }
-            updateLeadBadge();
-        }
-// ... existing code ...
-        function switchTab(tab) {
-            const vitrin = document.getElementById('view-vitrin');
-            const admin = document.getElementById('view-admin');
-            const btnV = document.getElementById('nav-vitrin-btn');
-            const btnA = document.getElementById('nav-admin-btn');
+    function isAdminUnlocked() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('admin') === '1' || sessionStorage.getItem(KEY_AUTH) === '1';
+    }
 
-            if (tab === 'admin' && !isAdminUnlocked()) {
-                requestAdminAccess();
-                return;
-            }
+    function updateAdminVisibility() {
+      const unlocked = isAdminUnlocked();
+      document.getElementById('adminPanel').classList.toggle('hidden', !unlocked);
+      document.getElementById('adminStatusBadge').textContent = unlocked ? 'Yönetim Modu Aktif' : 'Müşteri Görünümü';
+      document.getElementById('officeLoginBtn').textContent = unlocked ? 'Panel Açık' : 'Ofis Girişi';
+      if (unlocked) {
+        renderAdminTable();
+        renderStats();
+      }
+    }
 
-            if (tab === 'vitrin') {
-                vitrin.classList.remove('hidden');
-                admin.classList.add('hidden');
-                btnV.className = 'text-xs sm:text-sm font-semibold px-3 py-1.5 rounded transition-colors bg-blue-50 text-shb-blue border border-blue-200';
-                btnA.className = 'text-xs sm:text-sm font-semibold px-3 py-1.5 rounded transition-colors text-shb-muted hover:text-shb-text hover:bg-gray-100 flex items-center gap-1.5';
-                renderCategories();
-                renderListings();
-            } else {
-                vitrin.classList.add('hidden');
-                admin.classList.remove('hidden');
-                btnA.className = 'text-xs sm:text-sm font-semibold px-3 py-1.5 rounded transition-colors bg-blue-50 text-shb-blue border border-blue-200 flex items-center gap-1.5';
-                btnV.className = 'text-xs sm:text-sm font-semibold px-3 py-1.5 rounded transition-colors text-shb-muted hover:text-shb-text hover:bg-gray-100';
-                renderAdminPanel();
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-// ... existing code ...
-        function getArsaThumbnail(bgGrad, accent, category, heightClass = 'h-32', photos = []) {
-            if (Array.isArray(photos) && photos.length > 0) {
-                return `
-                    <div class="${heightClass} w-full relative overflow-hidden bg-gray-100">
-                        <img src="${photos[0]}" alt="${category}" class="w-full h-full object-cover" onerror="this.style.display='none'">
-                    </div>
-                `;
-            }
-            return `
-                <div class="${heightClass} w-full relative overflow-hidden flex items-center justify-center" style="background: ${bgGrad || 'linear-gradient(135deg, #FFFBE0 0%, #F4E9A8 100%)'};">
-                    <svg class="absolute inset-0 w-full h-full opacity-40" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
-                        <path d="M0,125 Q80,85 160,115 T320,95 L320,180 L0,180 Z" fill="${accent || '#1F242D'}" fill-opacity="0.14"/>
-                        <polygon points="60,115 145,60 255,85 175,140" fill="none" stroke="${accent || '#1F242D'}" stroke-width="2" stroke-dasharray="5,4"/>
-                    </svg>
-                    <div class="relative z-10 text-center">
-                        <div class="w-8 h-8 rounded-full bg-white/95 border border-shb-text/15 shadow-sm flex items-center justify-center mx-auto mb-1">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-shb-text"></i>
-                        </div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider bg-white/95 text-shb-text px-2 py-0.5 rounded shadow-sm">${category}</span>
-                    </div>
+    function openPinModal() {
+      if (isAdminUnlocked()) {
+        document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      document.getElementById('pinInput').focus();
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === getAdminPin()) {
+        sessionStorage.setItem(KEY_AUTH, '1');
+        closePinModal();
+        updateAdminVisibility();
+      } else {
+        document.getElementById('pinError').classList.remove('hidden');
+      }
+    }
+
+    function lockAdmin() {
+      sessionStorage.removeItem(KEY_AUTH);
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('admin') === '1') {
+        url.searchParams.delete('admin');
+        window.history.replaceState({}, '', url.toString());
+      }
+      updateAdminVisibility();
+    }
+
+    function saveNewPin() {
+      const nextPin = document.getElementById('newPinInput').value.trim();
+      if (nextPin.length < 4) {
+        alert('PIN en az 4 karakter olmalı.');
+        return;
+      }
+      localStorage.setItem(KEY_PIN, nextPin);
+      document.getElementById('newPinInput').value = '';
+      alert('PIN güncellendi.');
+    }
+
+    function applyLogo() {
+      const saved = localStorage.getItem(KEY_LOGO);
+      const img = document.getElementById('headerLogo');
+      const fallback = document.getElementById('headerFallbackLogo');
+      if (saved) {
+        img.src = saved;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(KEY_LOGO, reader.result);
+        applyLogo();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogo() {
+      localStorage.removeItem(KEY_LOGO);
+      applyLogo();
+    }
+
+    function toggleViewMode() {
+      viewMode = viewMode === 'grid' ? 'list' : 'grid';
+      document.getElementById('toggleViewBtn').textContent = viewMode === 'grid' ? 'Liste Görünümü' : 'Vitrin Görünümü';
+      renderListings();
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `<button type="button" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+          class="px-3 py-1.5 rounded-full text-xs font-bold ${active ? 'bg-[#1F242D] text-[#FFE800]' : 'bg-gray-100 text-[#1F242D] hover:bg-gray-200'}">${cat}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderListings();
+    }
+
+    function getFilteredListings() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const unlocked = isAdminUnlocked();
+      return listings.filter(item => {
+        if (!unlocked && item.status !== 'Aktif') return false;
+        if (activeCategory !== 'Tümü' && item.category !== activeCategory) return false;
+        if (!q) return true;
+        return [item.code, item.title, item.category, item.price, item.description]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
+    }
+
+    function renderListings() {
+      const list = getFilteredListings();
+      const container = document.getElementById('listingsContainer');
+      document.getElementById('listingCount').textContent = (${list.length} ilan);
+
+      container.className = viewMode === 'grid'
+        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'
+        : 'flex flex-col gap-3';
+
+      if (!list.length) {
+        container.innerHTML = '<div class="col-span-full bg-white rounded-xl p-8 text-center text-sm text-gray-500 border">Uygun ilan bulunamadı.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const cover = item.photos?.[0] || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=80';
+        const isList = viewMode === 'list';
+        return `
+          <article onclick="openDetail('${item.id}')"
+            class="bg-white rounded-xl border overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer ${isList ? 'flex flex-col sm:flex-row' : 'flex flex-col'}">
+            <img src="${escapeAttr(cover)}" alt="${escapeAttr(item.title)}"
+              class="${isList ? 'w-full sm:w-56 h-44 sm:h-auto' : 'w-full h-48'} object-cover bg-gray-100 shrink-0" />
+            <div class="p-4 flex flex-col justify-between flex-1 gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-gray-500 mb-1">
+                  <span class="font-bold text-[#1F242D] bg-[#FFE800] px-2 py-0.5 rounded">${escapeHTML(item.category)}</span>
+                  <span>${escapeHTML(item.code)} ${item.status !== 'Aktif' ? '• Pasif' : ''}</span>
                 </div>
-            `;
-        }
-// ... existing code ...
-                        ${filtered.map(item => `
-                            <article onclick="openDetailModal('${item.id}')" class="bg-white border border-shb-border rounded overflow-hidden hover:border-shb-blue hover:shadow-md transition-all cursor-pointer flex flex-col">
-                                <div class="relative border-b border-shb-border">
-                                    ${getArsaThumbnail(item.bgGrad, item.accent, item.category, 'h-32', item.photos)}
-                                    <span class="absolute top-1.5 left-1.5 bg-shb-yellow text-shb-text text-[10px] font-bold px-1.5 py-0.5 rounded border border-yellow-400 shadow-sm">
-                                        #${item.id}
-                                    </span>
-                                    <span class="absolute bottom-1.5 right-1.5 bg-white/95 text-shb-text text-[10px] font-bold px-1.5 py-0.5 rounded border border-shb-border shadow-sm">
-                                        ${item.area.toLocaleString('tr-TR')} m²
-                                    </span>
-                                </div>
-// ... existing code ...
-        // ==========================================
-        // İLAN DETAY MODALI, GALERİ, VİDEO & SÜRE
-        // ==========================================
-        function getEmbedVideoHtml(url) {
-            if (!url) return '';
-            const trimmed = url.trim();
-            const ytMatch = trimmed.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
-            if (ytMatch) {
-                return `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" title="İlan Videosu" frameborder="0" allowfullscreen></iframe>`;
-            }
-            const vimeoMatch = trimmed.match(/vimeo\.com\/(\d+)/);
-            if (vimeoMatch) {
-                return `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${vimeoMatch[1]}" title="İlan Videosu" frameborder="0" allowfullscreen></iframe>`;
-            }
-            return `<video class="w-full h-full object-contain bg-black" controls src="${trimmed}"></video>`;
-        }
+                <h3 class="font-bold text-sm text-[#1F242D] line-clamp-2">${escapeHTML(item.title)}</h3>
+                <p class="text-xs text-gray-600 mt-1 line-clamp-2">${escapeHTML(item.description || '')}</p>
+              </div>
+              <div class="text-base font-extrabold text-[#1F242D] pt-1">${escapeHTML(item.price)}</div>
+            </div>
+          </article>`;
+      }).join('');
+    }
 
-        function renderDetailGallery() {
-            if (!activeDetailItem) return;
-            const photos = Array.isArray(activeDetailItem.photos) ? activeDetailItem.photos : [];
-            const stage = document.getElementById('modal-media-stage');
-            const thumbs = document.getElementById('modal-photo-thumbs');
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = listings.map(item => `
+        <tr>
+          <td class="p-2 font-mono">${escapeHTML(item.code)}</td>
+          <td class="p-2 font-semibold">${escapeHTML(item.title)}</td>
+          <td class="p-2">${escapeHTML(item.category)}</td>
+          <td class="p-2 font-bold">${escapeHTML(item.price)}</td>
+          <td class="p-2">${escapeHTML(item.status)}</td>
+          <td class="p-2 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="openListingModal('${item.id}')" class="px-2 py-1 rounded bg-gray-200 hover:bg-gray-300 font-semibold">Düzenle</button>
+            <button type="button" onclick="deleteListing('${item.id}')" class="px-2 py-1 rounded bg-red-100 text-red-700 hover:bg-red-200 font-semibold">Sil</button>
+          </td>
+        </tr>`).join('');
+    }
 
-            if (photos.length > 0) {
-                const idx = Math.min(activePhotoIdx, photos.length - 1);
-                stage.innerHTML = `<img src="${photos[idx]}" alt="${activeDetailItem.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/640x360/FFFBE0/1F242D?text=Gorsel+Yuklenemedi'">`;
-                thumbs.innerHTML = photos.map((p, i) => `
-                    <button type="button" onclick="activePhotoIdx=${i};switchMediaTab('photos')" class="w-16 h-12 rounded overflow-hidden border shrink-0 ${i === idx ? 'border-shb-blue ring-2 ring-shb-blue/30' : 'border-shb-border'}">
-                        <img src="${p}" class="w-full h-full object-cover">
-                    </button>
-                `).join('');
-            } else {
-                stage.innerHTML = getArsaThumbnail(activeDetailItem.bgGrad, activeDetailItem.accent, activeDetailItem.category, 'h-full', []);
-                thumbs.innerHTML = '';
-            }
-        }
+    function renderStats() {
+      const activeCount = listings.filter(x => x.status === 'Aktif').length;
+      document.getElementById('statsSummary').innerHTML = `
+        Toplam İlan: <b>${listings.length}</b> (Aktif: <b>${activeCount}</b>)<br/>
+        Detay Görüntüleme: <b>${stats.detailViews || 0}</b>
+      `;
+    }
 
-        function switchMediaTab(tab) {
-            const pBtn = document.getElementById('media-tab-photos');
-            const vBtn = document.getElementById('media-tab-video');
-            const stage = document.getElementById('modal-media-stage');
-            const thumbs = document.getElementById('modal-photo-thumbs');
+    function openListingModal(id = null) {
+      document.getElementById('listingForm').reset();
+      document.getElementById('editId').value = '';
+      if (id) {
+        const item = listings.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('listingModalTitle').textContent = 'İlanı Düzenle';
+        document.getElementById('editId').value = item.id;
+        document.getElementById('fCode').value = item.code;
+        document.getElementById('fCategory').value = item.category;
+        document.getElementById('fTitle').value = item.title;
+        document.getElementById('fPrice').value = item.price;
+        document.getElementById('fStatus').value = item.status;
+        document.getElementById('fPhotos').value = (item.photos || []).join('\n');
+        document.getElementById('fVideo').value = item.video || '';
+        document.getElementById('fDesc').value = item.description || '';
+      } else {
+        document.getElementById('listingModalTitle').textContent = 'Yeni İlan';
+      }
+      document.getElementById('listingModal').classList.remove('hidden');
+    }
 
-            if (tab === 'video' && activeDetailItem && activeDetailItem.videoUrl) {
-                vBtn.className = 'px-3 py-1 rounded text-xs font-bold bg-shb-yellow text-shb-text border border-shb-text/20';
-                pBtn.className = 'px-3 py-1 rounded text-xs font-bold bg-gray-100 text-shb-text border border-shb-border';
-                stage.innerHTML = getEmbedVideoHtml(activeDetailItem.videoUrl);
-                thumbs.classList.add('hidden');
-            } else {
-                pBtn.className = 'px-3 py-1 rounded text-xs font-bold bg-shb-yellow text-shb-text border border-shb-text/20';
-                vBtn.className = 'px-3 py-1 rounded text-xs font-bold bg-gray-100 text-shb-text border border-shb-border';
-                thumbs.classList.remove('hidden');
-                renderDetailGallery();
-            }
-        }
+    function closeListingModal() {
+      document.getElementById('listingModal').classList.add('hidden');
+    }
 
-        function openDetailModal(id) {
-            const item = listings.find(l => l.id === id);
-            if (!item) return;
+    function saveListing(event) {
+      event.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const photos = document.getElementById('fPhotos').value
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
 
-            activeModalId = id;
-            activeDetailItem = item;
-            activePhotoIdx = 0;
-            item.views = (item.views || 0) + 1;
-            saveState();
-
-            document.getElementById('modal-no').textContent = `#${item.id}`;
-            document.getElementById('modal-title').textContent = item.title;
-            const vBtn = document.getElementById('media-tab-video');
-            if (item.videoUrl && item.videoUrl.trim()) vBtn.classList.remove('hidden');
-            else vBtn.classList.add('hidden');
-            switchMediaTab('photos');
-            document.getElementById('modal-desc').textContent = item.description;
-// ... existing code ...
-        // ==========================================
-        // YENİ İLAN EKLEME / DÜZENLEME (FOTO & VİDEO)
-        // ==========================================
-        function renderDraftPhotosPreview() {
-            const wrap = document.getElementById('new-photos-preview');
-            wrap.innerHTML = draftPhotos.map((src, i) => `
-                <div class="relative w-16 h-12 rounded overflow-hidden border border-shb-border">
-                    <img src="${src}" class="w-full h-full object-cover">
-                    <button type="button" onclick="removeDraftPhoto(${i})" class="absolute top-0 right-0 bg-black/70 text-white text-[10px] px-1">×</button>
-                </div>
-            `).join('');
-        }
-
-        function removeDraftPhoto(index) {
-            draftPhotos.splice(index, 1);
-            renderDraftPhotosPreview();
-        }
-
-        function handleListingPhotosUpload(e) {
-            const files = Array.from(e.target.files || []);
-            files.forEach(file => {
-                if (file.size > 900 * 1024) {
-                    showToast(`${file.name} büyük; mümkünse URL kullanın.`, 'error');
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = evt => {
-                    draftPhotos.push(evt.target.result);
-                    renderDraftPhotosPreview();
-                };
-                reader.readAsDataURL(file);
-            });
-            e.target.value = '';
-        }
-
-        function openAddModal() {
-            document.getElementById('add-listing-form').reset();
-            document.getElementById('edit-listing-id').value = '';
-            draftPhotos = [];
-            renderDraftPhotosPreview();
-            document.getElementById('add-modal-title').textContent = 'Yeni Arsa İlanı Ver';
-            document.getElementById('add-submit-btn').textContent = 'İlanı Yayınla';
-            const m = document.getElementById('add-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-
-        function editListing(id) {
-            const item = listings.find(l => l.id === id);
-            if (!item) return;
-            document.getElementById('edit-listing-id').value = item.id;
-            document.getElementById('new-title').value = item.title;
-            document.getElementById('new-category').value = item.category;
-            document.getElementById('new-location').value = item.location;
-            document.getElementById('new-price').value = item.price;
-            document.getElementById('new-area').value = item.area;
-            document.getElementById('new-ada').value = item.ada || '';
-            document.getElementById('new-parsel').value = item.parsel || '';
-            document.getElementById('new-zoning').value = item.zoning;
-            document.getElementById('new-deed').value = item.deed || 'Müstakil Tapulu';
-            document.getElementById('new-desc').value = item.description;
-
-            const existingPhotos = Array.isArray(item.photos) ? item.photos : [];
-            const urlPhotos = existingPhotos.filter(p => !p.startsWith('data:'));
-            draftPhotos = existingPhotos.filter(p => p.startsWith('data:'));
-            document.getElementById('new-photos-urls').value = urlPhotos.join('\n');
-            document.getElementById('new-video-url').value = item.videoUrl || '';
-            renderDraftPhotosPreview();
-
-            document.getElementById('add-modal-title').textContent = `İlan Düzenle (#${item.id})`;
-            document.getElementById('add-submit-btn').textContent = 'Değişiklikleri Kaydet';
-            const m = document.getElementById('add-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-
-        function closeAddModal() {
-            const m = document.getElementById('add-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        function saveListing(e) {
-            e.preventDefault();
-            const editId = document.getElementById('edit-listing-id').value;
-            const rawUrls = document.getElementById('new-photos-urls').value
-                .split(/[\n,]+/)
-                .map(s => s.trim())
-                .filter(Boolean);
-            const combinedPhotos = [...rawUrls, ...draftPhotos];
-            const videoUrl = document.getElementById('new-video-url').value.trim();
-
-            const payload = {
-                title: document.getElementById('new-title').value.trim(),
-                category: document.getElementById('new-category').value,
-                location: document.getElementById('new-location').value.trim(),
-                price: Number(document.getElementById('new-price').value),
-                area: Number(document.getElementById('new-area').value),
-                ada: document.getElementById('new-ada').value.trim(),
-                parsel: document.getElementById('new-parsel').value.trim(),
-                zoning: document.getElementById('new-zoning').value.trim(),
-                deed: document.getElementById('new-deed').value,
-                description: document.getElementById('new-desc').value.trim(),
-                photos: combinedPhotos,
-                videoUrl
-            };
-// ... existing code ...
-        // ==========================================
-        // JSON YEDEKLEME / YÜKLEME & CSV DIŞA AKTARMA
-        // ==========================================
-        function exportJSON() {
-            const data = {
-                exportedAt: new Date().toISOString(),
-                listings,
-                leads
-            };
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `sogut_emlak_yedek_${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('JSON yedeği indirildi. GitHub depoya yükleyerek yayınlayabilirsiniz.');
-        }
-
-        function importJSON(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = evt => {
-                try {
-                    const parsed = JSON.parse(evt.target.result);
-                    if (Array.isArray(parsed.listings)) listings = parsed.listings;
-                    if (Array.isArray(parsed.leads)) leads = parsed.leads;
-                    saveState();
-                    renderAdminPanel();
-                    showToast('JSON yedeği başarıyla geri yüklendi.');
-                } catch (err) {
-                    showToast('Geçersiz JSON dosyası.', 'error');
-                }
-            };
-            reader.readAsText(file);
-            e.target.value = '';
-        }
-
-        function exportCSV() {
-// ... existing code ...
-        window.addEventListener('DOMContentLoaded', () => {
-            applySavedLogo();
-            updateLeadBadge();
-            updateAdminVisibility();
-            if (isAdminUnlocked() && new URLSearchParams(window.location.search).get('admin') === '1') {
-                switchTab('admin');
-            } else {
-                renderCategories();
-                renderListings();
-            }
-            lucide.createIcons();
-        });
-    </script>
-</body>
-</html>
+      const payload = {
+        id: editId || String(Date.now()),
+        code: document.getElementById('fCode').value.trim(),
+        category: document.getElementById('fCategory').value,
+        title: document.getElementById('fTitle').value.trim(),
+        price: document.getElementById('fPrice').value.trim(),
+        status: document.getElementById('fStatus').value,
+        photos,
+        video: document.getElementById('fVideo').value.trim(),
+        description: document.getElementById('fDesc').value.trim(),
+        createdAt: editId ? (listings.find(x => x.id === editId)?.createdAt || Date.now()) : Date.now()
+      };
